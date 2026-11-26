@@ -8,6 +8,7 @@ import com.steel.product.trading.repository.DCRepository;
 import com.steel.product.trading.repository.DORepository;
 import com.steel.product.trading.repository.EQPChildRepository;
 import com.steel.product.trading.repository.EQPRepository;
+import com.steel.product.trading.request.DcItemQuantity;
 import com.steel.product.trading.request.DeleteRequest;
 import com.steel.product.trading.request.DeliveryChalanRequest;
 import com.steel.product.trading.request.DeliveryOrderRequest;
@@ -216,11 +217,28 @@ public class DeliveryTradingServiceImpl implements DeliveryTradingService {
 				doEntity.setCreatedOn(new Date());
 				doEntity.setEnquiryId(eqpEntity);
 			}
+			if (request.getItems() != null) {
+				for (DcItemQuantity item : request.getItems()) {
+					if (item == null || item.getEnquiryChildId() == null || item.getQty1() == null || item.getQty1().signum() <= 0
+							|| (item.getQty2() != null && item.getQty2().signum() < 0)) {
+						TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+						return new ResponseEntity<>("{\"status\": \"fail\", \"message\": \"Enter a quantity greater than 0 for every item.\"}", header, HttpStatus.BAD_REQUEST);
+					}
+				}
+			}
 			dcRepository.save(doEntity);
 			List<Integer> ids = new ArrayList<>();
 			ids.add(eqpEntity.getEnquiryId());
 			eqpRepository.updateDCStatus(ids, request.getUserId());
 			childRepository.updateChildDCStatus(eqpEntity.getEnquiryId(), request.getUserId());
+			if (request.getItems() != null) {
+				for (DcItemQuantity item : request.getItems()) {
+					if (childRepository.updateDcQuantity(eqpEntity.getEnquiryId(), item.getEnquiryChildId(), item.getQty1(), item.getQty2(), request.getUserId()) == 0) {
+						TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+						return new ResponseEntity<>("{\"status\": \"fail\", \"message\": \"An item on this challan was not found in the enquiry.\"}", header, HttpStatus.BAD_REQUEST);
+					}
+				}
+			}
 			response = new ResponseEntity<>("{\"status\": \"success\", \"message\": \"" + message + " \"}", new HttpHeaders(), HttpStatus.OK);
 		} catch (Exception e) {
 			TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();

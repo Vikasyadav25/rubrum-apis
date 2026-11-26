@@ -29,6 +29,8 @@ public class InwardTradingChildResponse {
 
 	private BigDecimal theoreticalWeight;
 
+	private BigDecimal invoiceWeight;
+
 	private BigDecimal weightVariance;
 
 	private Integer theoreticalNoofPieces;

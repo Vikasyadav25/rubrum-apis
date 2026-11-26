@@ -54,7 +54,7 @@ public interface EQPRepository extends JpaRepository<EQPEntity, Integer> {
 			+ " terms.loading_qty, terms.loading_rate, terms.transport_qty, terms.transport_rate, "
 			+ " child.rate, child.chargeable_unit, child.amount, "
 			+ " (select revision.revision_status from trading_quote_revision revision "
-			+ " where revision.enquiry_id = inward.enquiry_id order by revision.version_no desc limit 1) latestRevisionStatus, inward.proforma_status, inward.quote_customer_id, inward.do_status "
+			+ " where revision.enquiry_id = inward.enquiry_id order by revision.version_no desc limit 1) latestRevisionStatus, inward.proforma_status, inward.quote_customer_id, inward.do_status, child.dc_qty1, child.dc_qty2 "
 			+ " FROM trading_eqp inward "
 			+ " left outer join trading_customer_master customer on inward.enq_customer_id=customer.customer_id"
 			+ " left outer join trading_eqp_items child on inward.enquiry_id=child.enquiryid and inward.current_status =  child.status and child.is_deleted = 0 \r\n"

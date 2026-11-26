@@ -64,6 +64,10 @@ public class InwardTradingChildEntity {
 	@Column(name = "theoretical_weight")
 	private BigDecimal theoreticalWeight;
 
+	/** Weight on the vendor invoice (KG); net_weight is the actual weight received. */
+	@Column(name = "invoice_weight")
+	private BigDecimal invoiceWeight;
+
 	@Column(name = "weight_variance")
 	private BigDecimal weightVariance;
 

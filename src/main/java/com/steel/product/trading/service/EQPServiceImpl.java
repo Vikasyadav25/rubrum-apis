@@ -284,6 +284,8 @@ public class EQPServiceImpl implements EQPService {
 			dto.setProformaStatus(result[53] != null ? (String) result[53] : null);
 			dto.setQuoteCustomerId(result[54] != null ? ((Number) result[54]).intValue() : null);
 			dto.setDeliveryOrderStatus(result[55] != null ? (String) result[55] : null);
+			childDTO.setDcQty1(result[56] != null ? (BigDecimal) result[56] : null);
+			childDTO.setDcQty2(result[57] != null ? (BigDecimal) result[57] : null);
 			
 			if (map.get(dto.getEnquiryId() ) != null) {
 				List<EQPChildResponse> dummyList = map.get(dto.getEnquiryId());

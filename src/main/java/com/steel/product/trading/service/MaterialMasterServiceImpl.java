@@ -163,11 +163,11 @@ public class MaterialMasterServiceImpl implements MaterialMasterService {
 			}
 
 			if (itemImage != null) {
-				String fileUrl = awsS3Service.persistTradingFiles(templateFilesPath, materialMasterRequest.getItemCode(), itemImage);
+				String fileUrl = awsS3Service.uploadResellerFile("material", "item-image", itemImage);
 				materialMasterEntity.setItemImage(fileUrl);
 			}
 			if (crossSectionalImage != null) {
-				String fileUrl = awsS3Service.persistTradingFiles(templateFilesPath, materialMasterRequest.getItemCode(), crossSectionalImage);
+				String fileUrl = awsS3Service.uploadResellerFile("material", "cross-section-image", crossSectionalImage);
 				materialMasterEntity.setCrossSectionalImage(fileUrl);
 			}
 			materialMasterRepository.save(materialMasterEntity);

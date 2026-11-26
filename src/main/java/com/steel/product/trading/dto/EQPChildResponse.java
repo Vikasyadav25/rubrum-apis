@@ -28,6 +28,11 @@ public class EQPChildResponse {
 
 	private BigDecimal qty2;
 
+	/** Quantities entered on the delivery challan; null means the quoted qty1 / qty2 were dispatched. */
+	private BigDecimal dcQty1;
+
+	private BigDecimal dcQty2;
+
 	private String unit2;
 
 	private BigDecimal rate;

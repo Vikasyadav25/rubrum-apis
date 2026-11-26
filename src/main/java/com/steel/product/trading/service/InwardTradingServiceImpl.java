@@ -335,7 +335,8 @@ public class InwardTradingServiceImpl implements InwardTradingService {
 			dto.setQcElongation(result[71] != null ? (BigDecimal) result[71] : null);
 			dto.setQcRemark(result[72] != null ? (String) result[72] : null);
 			dto.setQcCertificatesJson(attachments.getOrDefault(InwardAttachmentService.lookupKey(dto.getInwardId(), null, InwardAttachmentService.QC_CERTIFICATE), "[]"));
-			dto.setOtherCharges(result[74] != null ? (BigDecimal) result[74] : null);			childDTO.setImagesJson(attachments.getOrDefault(InwardAttachmentService.lookupKey(dto.getInwardId(), childDTO.getItemchildId(), InwardAttachmentService.ITEM_IMAGE), "[]"));
+			dto.setOtherCharges(result[74] != null ? (BigDecimal) result[74] : null);
+			childDTO.setInvoiceWeight(result[75] != null ? (BigDecimal) result[75] : null);			childDTO.setImagesJson(attachments.getOrDefault(InwardAttachmentService.lookupKey(dto.getInwardId(), childDTO.getItemchildId(), InwardAttachmentService.ITEM_IMAGE), "[]"));
 
 			if (map.get(dto.getInwardId()) != null) {
 				List<InwardTradingChildResponse> dummyList = map.get(dto.getInwardId());

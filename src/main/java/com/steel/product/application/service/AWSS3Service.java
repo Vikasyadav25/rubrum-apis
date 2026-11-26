@@ -25,6 +25,12 @@ public interface AWSS3Service {
 
 	String generatePresignedUrlForTrading(String fileName);
 
+	/**
+	 * Uploads a reseller (seller app) file to the trading bucket under one common layout:
+	 * reseller/&lt;screen&gt;/&lt;part&gt;/&lt;financial year, e.g. 2026-2027&gt;/&lt;MM&gt;/&lt;timestamp&gt;_&lt;file name&gt;. Returns the S3 key.
+	 */
+	String uploadResellerFile(String screen, String part, MultipartFile file) throws IOException;
+
 	String downloadS3toLocalFile(String s3Key, String localPath);
 	
     String downloadPdfAsBase64(String fileName) ;

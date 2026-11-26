@@ -197,6 +197,39 @@ public class AWSS3ServiceImpl implements AWSS3Service {
         return modifiedFileName;
     }
 
+    private static final java.time.ZoneId UPLOAD_ZONE = java.time.ZoneId.of("Asia/Kolkata");
+
+    @Override
+    public String uploadResellerFile(String screen, String part, MultipartFile file) throws IOException {
+        java.time.ZonedDateTime now = java.time.ZonedDateTime.now(UPLOAD_ZONE);
+        String original = file.getOriginalFilename() == null ? "file" : Paths.get(file.getOriginalFilename()).getFileName().toString();
+        String name = original.replaceAll("[^a-zA-Z0-9.\\-]", "_");
+        // The timestamp keeps two uploads with the same file name from overwriting each other.
+        String key = String.format("reseller/%s/%s/%s/%02d/%d_%s", pathSegment(screen), pathSegment(part),
+                financialYear(now.toLocalDate()), now.getMonthValue(), System.currentTimeMillis(), name);
+        PutObjectRequest putRequest = PutObjectRequest.builder()
+                .bucket(tradingBucket)
+                .key(key)
+                .contentType(file.getContentType())
+                .build();
+        try (InputStream inputStream = file.getInputStream(); S3Client client = s3Client()) {
+            client.putObject(putRequest, RequestBody.fromInputStream(inputStream, file.getSize()));
+        }
+        return key;
+    }
+
+    /** Indian financial year (1 April to 31 March) containing the date, e.g. 26 Nov 2026 -> "2026-2027", 15 Feb 2027 -> "2026-2027". */
+    static String financialYear(java.time.LocalDate date) {
+        int start = date.getMonthValue() >= 4 ? date.getYear() : date.getYear() - 1;
+        return start + "-" + (start + 1);
+    }
+
+    private static String pathSegment(String value) {
+        String segment = value == null ? "" : value.trim().toLowerCase().replaceAll("[^a-z0-9-]", "-");
+        if (segment.isEmpty()) throw new IllegalArgumentException("Upload path segment is required.");
+        return segment;
+    }
+
     public String generatePresignedUrlForTrading(String fileName) {
         S3Presigner presigner = s3Presigner();
         GetObjectRequest getRequest = GetObjectRequest.builder()

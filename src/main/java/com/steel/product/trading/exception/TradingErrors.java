@@ -54,9 +54,10 @@ public final class TradingErrors {
     }
 
     private static ResponseEntity<Object> unexpected(String action, Throwable error, String where) {
+        // The full error goes to the server log only; the screen gets a plain message.
         String reference = UUID.randomUUID().toString().substring(0, 8).toUpperCase();
         log.error("Could not {}{} [ref={}]", action, where, reference, error);
         return body(HttpStatus.BAD_REQUEST, "Could not " + action
-                + " due to an unexpected error. Please try again; if it keeps happening, share reference " + reference + " with support.", reference);
+                + " due to an unexpected error. Please try again.", null);
     }
 }

@@ -29,12 +29,30 @@ public class InwardAttachmentService {
         this.jdbc = jdbc;
     }
 
-    public Map<String, Object> upload(MultipartFile file) throws IOException {
+    /** S3 folder for each part of the inward screen (reseller/inward/<part>/...). */
+    private static final Map<String, String> PARTS = new HashMap<>();
+    static {
+        PARTS.put(DOCUMENT, "logistics-documents");
+        PARTS.put(ITEM_IMAGE, "item-images");
+        PARTS.put(QC_CERTIFICATE, "qc-certificates");
+    }
+    private static final String KEY_PREFIX = "reseller/inward/";
+    private static final String LEGACY_KEY_PREFIX = "inward_";
+
+    /** Keys this service created: the current folder layout, or the older flat "inward_" keys. */
+    static boolean isInwardKey(Object key) {
+        return key instanceof String && (((String) key).startsWith(KEY_PREFIX) || ((String) key).startsWith(LEGACY_KEY_PREFIX))
+            && !((String) key).contains("..");
+    }
+
+    public Map<String, Object> upload(MultipartFile file, String part) throws IOException {
+        String folder = PARTS.get(part == null || part.trim().isEmpty() ? DOCUMENT : part.trim().toUpperCase());
+        if (folder == null) throw new IllegalArgumentException("Unknown attachment part: " + part);
         if (file.isEmpty() || file.getSize() > 10 * 1024 * 1024 || !TYPES.contains(file.getContentType())) {
             throw new IllegalArgumentException("Choose a PDF, JPG, PNG or WebP file up to 10 MB.");
         }
         String name = Optional.ofNullable(file.getOriginalFilename()).orElse("attachment");
-        String key = storage.persistTradingFiles("", "inward_" + UUID.randomUUID(), file);
+        String key = storage.uploadResellerFile("inward", folder, file);
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("key", key);
         result.put("name", name);
@@ -49,7 +67,7 @@ public class InwardAttachmentService {
             List<Map<String, Object>> files = read(json);
             if (files.size() > 20) throw new IllegalArgumentException("A maximum of 20 attachments is allowed.");
             for (Map<String, Object> file : files) {
-                if (!(file.get("key") instanceof String) || !((String) file.get("key")).startsWith("inward_")) {
+                if (!isInwardKey(file.get("key"))) {
                     throw new IllegalArgumentException("Invalid inward attachment.");
                 }
                 file.keySet().retainAll(new HashSet<>(Arrays.asList("key", "name", "size", "type")));
@@ -91,7 +109,7 @@ public class InwardAttachmentService {
                 Number size = (Number) rs.getObject("file_size");
                 file.put("size", size == null ? null : size.longValue());
                 file.put("type", rs.getString("mime_type"));
-                if (key != null && key.startsWith("inward_")) file.put("url", storage.generatePresignedUrlForTrading(key));
+                if (isInwardKey(key)) file.put("url", storage.generatePresignedUrlForTrading(key));
                 Number itemchildId = (Number) rs.getObject("itemchild_id");
                 grouped.computeIfAbsent(lookupKey(rs.getInt("inward_id"), itemchildId == null ? null : itemchildId.intValue(),
                     rs.getString("attachment_type")), k -> new ArrayList<>()).add(file);

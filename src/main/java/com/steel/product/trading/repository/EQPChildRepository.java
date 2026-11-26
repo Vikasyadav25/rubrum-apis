@@ -50,7 +50,14 @@ public interface EQPChildRepository extends JpaRepository<EQPChildEntity, Intege
 
 	@Modifying
 	@Transactional
-	@Query(value = "update trading_eqp_items childinward set childinward.status='DO', childinward.updated_by=:userId, childinward.updated_on=CURRENT_TIMESTAMP where childinward.enquiryid in :enquiryIds and childinward.status='DC'", nativeQuery = true)
+	@Query(value = "update trading_eqp_items childinward set childinward.status='DO', childinward.dc_qty1=NULL, childinward.dc_qty2=NULL, childinward.updated_by=:userId, childinward.updated_on=CURRENT_TIMESTAMP where childinward.enquiryid in :enquiryIds and childinward.status='DC'", nativeQuery = true)
 	void deleteDCChildData(@Param("enquiryIds") List<Integer> enquiryIds, @Param("userId") Integer userId);
 
+
+	@Modifying
+	@Transactional
+	@Query(value = "update trading_eqp_items child set child.dc_qty1=:qty1, child.dc_qty2=:qty2, child.updated_by=:userId, child.updated_on=CURRENT_TIMESTAMP "
+			+ "where child.enquiry_child_id = :childId and child.enquiryid = :enquiryId and child.is_deleted = 0", nativeQuery = true)
+	int updateDcQuantity(@Param("enquiryId") Integer enquiryId, @Param("childId") Integer childId,
+			@Param("qty1") java.math.BigDecimal qty1, @Param("qty2") java.math.BigDecimal qty2, @Param("userId") Integer userId);
 }

@@ -135,7 +135,7 @@ public class StockRegisterRepository {
         jdbc.query("SELECT m.item_id, " +
             "COALESCE((SELECT SUM(s.balance) * 1000 FROM (" + REGISTER + ") s " +
             "  WHERE s.item_id = m.item_id OR (s.item_id IS NULL AND s.code = m.item_code)), 0) " +
-            "- COALESCE((SELECT SUM(CASE WHEN UPPER(e.unit1) IN ('MT', 'TON', 'TONS', 'TONNE') THEN e.qty1 * 1000 ELSE e.qty1 END) " +
+            "- COALESCE((SELECT SUM(CASE WHEN UPPER(e.unit1) IN ('MT', 'TON', 'TONS', 'TONNE') THEN COALESCE(e.dc_qty1, e.qty1) * 1000 ELSE COALESCE(e.dc_qty1, e.qty1) END) " +
             "  FROM trading_eqp_items e JOIN trading_eqp q ON q.enquiry_id = e.enquiryid " +
             "  WHERE e.item_id = m.item_id AND UPPER(e.status) = 'DC' " +
             "  AND COALESCE(e.is_deleted, 0) = 0 AND COALESCE(q.is_deleted, 0) = 0 " +

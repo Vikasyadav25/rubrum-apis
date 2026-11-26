@@ -39,15 +39,16 @@ public final class InwardMrnPdf {
         detail(metadata, "Document", text(receipt.getDocumentType()) + " / " + text(receipt.getDocumentNo())); detail(metadata, "Document date", date(receipt.getDocumentDate()));
         metadata.setSpacingAfter(18); document.add(metadata);
 
-        PdfPTable items = new PdfPTable(new float[] { 3.3f, 1f, 1.3f, 1.3f, 1.5f }); items.setWidthPercentage(100);
-        for (String heading : new String[] { "Material / Heat / Pack", "Pieces", "Net (KG)", "Theo. / Invoice (KG)", "Value (INR)" }) cell(items, heading, true);
+        PdfPTable items = new PdfPTable(new float[] { 3f, 0.9f, 1.2f, 1.2f, 1.2f, 1.4f }); items.setWidthPercentage(100);
+        for (String heading : new String[] { "Material / Heat / Pack", "Pieces", "Theoretical (KG)", "Invoice (KG)", "Actual (KG)", "Value (INR)" }) cell(items, heading, true);
         items.setHeaderRows(1);
         if (receipt.getItemsList() != null) for (InwardTradingChildResponse item : receipt.getItemsList()) {
             String name = text(item.getItemName());
             if (item.getHeatNo() != null && !item.getHeatNo().isEmpty()) name += "\nHeat: " + item.getHeatNo();
             if (item.getBundleNumbers() != null && !item.getBundleNumbers().isEmpty()) name += "\nPack: " + item.getBundleNumbers();
             cell(items, name, false); cell(items, text(item.getActualNoofPieces()), false);
-            cell(items, number(item.getNetWeight()), false); cell(items, number(item.getTheoreticalWeight()), false); cell(items, number(item.getVolume()), false);
+            cell(items, number(item.getTheoreticalWeight()), false); cell(items, number(item.getInvoiceWeight()), false);
+            cell(items, number(item.getNetWeight()), false); cell(items, number(item.getVolume()), false);
         }
         items.setSpacingAfter(16); document.add(items);
         PdfPTable totals = new PdfPTable(2); totals.setWidthPercentage(100);

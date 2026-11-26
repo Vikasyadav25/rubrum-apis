@@ -15,9 +15,10 @@ public class InwardAttachmentController {
     public InwardAttachmentController(InwardAttachmentService service) { this.service = service; }
 
     @PostMapping(value = "/inward/attachments", consumes = "multipart/form-data", produces = "application/json")
-    public ResponseEntity<?> upload(@RequestParam("file") MultipartFile file) {
+    public ResponseEntity<?> upload(@RequestParam("file") MultipartFile file,
+                                    @RequestParam(value = "part", required = false) String part) {
         try {
-            return ResponseEntity.ok(service.upload(file));
+            return ResponseEntity.ok(service.upload(file, part));
         } catch (IOException | RuntimeException e) {
             return TradingErrors.failure("upload the attachment", e);
         }

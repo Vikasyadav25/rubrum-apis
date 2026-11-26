@@ -47,7 +47,7 @@ public interface InwardTradingRepository extends JpaRepository<InwardTradingEnti
 			+ " inward.deduct_freight, inward.raise_debit_note, vendor.vendor_nickname,"
 			+ " (select loc.location_name from trading_location_master loc where loc.location_id = inward.location_id) as location_name,"
 			+ " inward.created_on, inward.purpose_id, inward.po_number, inward.invoice_value, inward.received_date, '' AS documents_json,"
-			+ " child.heat_no, child.bundle_numbers, child.remark, '' AS images_json, '' AS technical_specs, '' AS additional_params, mat.item_grade, mat.brand_name, mat.item_code, cat.category_name, subcat.subcategory_name, mat.manufacturer_name, '' AS unit_weights, inward.qc_certificate_no, inward.qc_status, inward.qc_yield_strength, inward.qc_tensile_strength, inward.qc_elongation, inward.qc_remark, '' AS qc_certificates_json, inward.other_charges"
+			+ " child.heat_no, child.bundle_numbers, child.remark, '' AS images_json, '' AS technical_specs, '' AS additional_params, mat.item_grade, mat.brand_name, mat.item_code, cat.category_name, subcat.subcategory_name, mat.manufacturer_name, '' AS unit_weights, inward.qc_certificate_no, inward.qc_status, inward.qc_yield_strength, inward.qc_tensile_strength, inward.qc_elongation, inward.qc_remark, '' AS qc_certificates_json, inward.other_charges, child.invoice_weight"
 			+ " FROM trading_inward inward"
 			+ " INNER JOIN trading_vendor_master vendor ON inward.vendor_id=vendor.vendor_id"
 			+ " INNER JOIN trading_inward_items child ON inward.inward_id=child.inwardid"

@@ -80,4 +80,7 @@ public class DeliveryChalanRequest extends BaseRequest {
 
 	private String dcVersion;
 
+
+	/** Dispatched quantity per item; items not listed keep their quoted quantity. */
+	private java.util.List<DcItemQuantity> items;
 }
